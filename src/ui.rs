@@ -20,3 +20,25 @@ pub fn render(state: &GameState){
         println!(" {}) {} ({}) - {}", i+1, card.name, card.cost, describe_effect(&card.effects));
     }
 }
+
+pub fn read_input() -> Option<String> {
+    print!("> ");
+    io::stdout().flush().unwrap();
+    let mut input = String::new();
+    let bytes = io::stdin().read_line(&mut input).expect("failed to read stdin");
+    if bytes == 0 {
+        None
+    } else {
+        Some(input)
+    }
+}
+pub fn parse_command(input: &str) -> Option<Action> {
+    let text = input.trim().to_lowercase();
+    if text == "end" {
+        return Some(Action::EndTurn)
+    }
+    match  text.parse::<usize>() {
+        Ok(n) if n >= 1 => Some(Action::PlayCard(n - 1)),
+        _ => None,
+    }
+}

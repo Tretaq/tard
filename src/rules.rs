@@ -1,4 +1,5 @@
 use std::fmt;
+use std::fmt::write;
 use crate::model::{Effect, GameState};
 
 #[derive(Debug,Clone)]
@@ -55,6 +56,10 @@ fn end_turn(state: &mut GameState){
 }
 impl fmt::Display for GameError {
     fn fmt(&self, f: &mut fmt::Formatter) -> fmt::Result {
-        
+        match self {
+            GameError::InvalidCardIndex => write!(f, "There is no such card in your hand."),
+            GameError::NotEnoughMana { needed, have } => write!(f, "Not enough mana: the card costs {} but you have {}.", needed, have)
+            GameError::GameOver => write!(f, "The game is over."),
+        }
     }
 }
