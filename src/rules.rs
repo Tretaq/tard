@@ -1,5 +1,6 @@
 use std::fmt;
 use std::fmt::write;
+use std::os::linux::raw::stat;
 use crate::model::{DrawResult, Effect, GameState};
 
 #[derive(Debug,Clone)]
@@ -31,21 +32,18 @@ pub fn apply(state: &GameState, action: Action) -> Result<GameState, GameError>{
 fn play_card(state: &mut GameState, index: usize) -> Result<(), GameError> {
     let cur = state.current;
     let opp = 1 - cur;
-    if(index >= state.players[cur].hand.len()){
+    if index >= state.players[cur].hand.len(){
         return Err(GameError::InvalidCardIndex)
     }
     let cost = state.players[cur].hand[index].cost;
-    if(state.players[cur].mana < cost){
+    if state.players[cur].mana < cost {
         return Err(GameError::NotEnoughMana {needed: cost, have: state.players[cur].mana})
     }
     let card = state.players[cur].hand.remove(index);
     state.players[cur].mana -= cost;
-    match card.effects{
-        Effect::Damage(amount) => {state.players[opp].hp -= amount;}, _ => {}
-    }
-    if(state.players[opp].hp <= 0){
-        state.winner = Some(cur);
-    }
+    state.log.push(format!("{} casts {}.", state.players[cur].name,card.name));
+    apply_effect(state,cur,opp,card.effects);
+    check_winner(state);
     Ok(())
 }
 fn apply_effect(state: &mut GameState, cur: usize, opp: usize, effect: Effect){
@@ -103,12 +101,33 @@ fn apply_effect(state: &mut GameState, cur: usize, opp: usize, effect: Effect){
 
     }
 }
+fn tick_burn(state: &mut GameState) {
+     let cur = state.current;
+    if state.players[cur].burn_turns == 0 {
+        return;
+    }
+    let damage = state.players[cur].burn_damage;
+    state.players[cur].hp -= damage;
+    state.players[cur].burn_turns -= 1;
+    let line = format!(
+        "Burn ticks: {} takes {}. ({} HP, {} turns left)",
+        state.players[cur].name,
+        damage,
+        state.players[cur].hp.max(0),
+        state.players[cur].burn_turns
+    );
+    state.log.push(line);
+}
 fn end_turn(state: &mut GameState){
     state.current = 1 - state.current;
     if state.current == 0 {
         state.turn += 1;
     }
-    state.start_turn();
+    tick_burn(state);
+    check_winner(state);
+    if state.winner.is_none() {
+        state.start_turn();
+    }
 }
 fn check_winner(state: &mut GameState){
     if state.players[0].hp <= 0 {
