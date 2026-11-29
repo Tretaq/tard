@@ -1,6 +1,6 @@
 use std::fmt;
 use std::fmt::write;
-use crate::model::{Effect, GameState};
+use crate::model::{DrawResult, Effect, GameState};
 
 #[derive(Debug,Clone)]
 pub enum Action{
@@ -20,6 +20,7 @@ pub fn apply(state: &GameState, action: Action) -> Result<GameState, GameError>{
         return Err(GameError::GameOver);
     }
     let mut next = state.clone();
+    next.log.clear();
     match action {
         Action::PlayCard(index) => play_card(&mut next, index)?,
         Action::EndTurn => end_turn(&mut next),
@@ -47,12 +48,46 @@ fn play_card(state: &mut GameState, index: usize) -> Result<(), GameError> {
     }
     Ok(())
 }
+fn apply_effect(state: &mut GameState, cur: usize, opp: usize, effect: Effect){
+    match effect {
+        Effect::Damage(amount) => {
+            let blocked = state.players[opp].take_damage(amount);
+            let mut line = format!(" {} takes {} damage", state.players[opp].name,amount - blocked);
+            if(blocked > 0){
+                line.push_str(&format!(" ({} blocked by shield)", blocked));
+            }
+            line.push_str(&format!(". ({} HP)", state.players[opp].hp.max(0)));
+            state.log.push(line);
+        }
+        Effect::Draw(count) => {
+            let mut drawn = 0;
+            for _ in 0..count {
+                if state.players[cur].draw_card() == DrawResult::Drawn {
+                    drawn += 1;
+                }
+            }
+            let line = format!(" {} draws {} card(s).", state.players[cur].name, drawn);
+            state.log.push(line);
+        }
+        Effect::Heal(amount) => {
+            let healed = state.players[cur].heal(amount);
+        }
+
+    }
+}
 fn end_turn(state: &mut GameState){
     state.current = 1 - state.current;
     if state.current == 0 {
         state.turn += 1;
     }
     state.start_turn();
+}
+fn check_winner(state: &mut GameState){
+    if state.players[0].hp <= 0 {
+        state.winner = Some(1);
+    } else if state.players[1].hp <= 0 {
+        state.winner     = Some(0);
+    }
 }
 impl fmt::Display for GameError {
     fn fmt(&self, f: &mut fmt::Formatter) -> fmt::Result {

@@ -95,7 +95,8 @@ pub struct GameState {
     pub players: Vec<Player>,
     pub current: usize,
     pub turn: u32,
-    pub winner: Option<usize>
+    pub winner: Option<usize>,
+    pub log: Vec<String>,
 }
 impl GameState {
     pub fn new() -> GameState {
@@ -104,6 +105,7 @@ impl GameState {
             current: 0,
             turn: 1,
             winner: None,
+            log: Vec::new(),
         };
         for player in state.players.iter_mut(){
             player.deck = build_deck();
