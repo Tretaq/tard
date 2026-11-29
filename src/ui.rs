@@ -1,5 +1,5 @@
-use std::fmt::format;
-use std::io::{self, Read, Write};
+
+use std::io::{self, Write};
 use crate::model::{Effect, GameState, Player};
 use crate::rules::Action;
 

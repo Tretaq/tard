@@ -1,6 +1,5 @@
 use std::fmt;
-use std::fmt::write;
-use std::os::linux::raw::stat;
+
 use crate::model::{DrawResult, Effect, GameState};
 
 #[derive(Debug,Clone)]
