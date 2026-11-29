@@ -101,7 +101,7 @@ pub struct GameState {
 impl GameState {
     pub fn new() -> GameState {
         let mut state = GameState{
-            players: vec![Player::new("You"),Player::new("Enemy")],
+            players: vec![Player::new("Player 1"),Player::new("Player 2")],
             current: 0,
             turn: 1,
             winner: None,

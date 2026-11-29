@@ -15,7 +15,7 @@ fn main() {
                None => break,
           };
           let action = match ui::parse_command(&line){
-               Some(Action) => Action,
+               Some(action) => action,
                None => {
                     println!("Type a card number or 'end'.");
                     continue;
@@ -30,12 +30,16 @@ fn main() {
                          ui::pass_screen(&state.players[state.current].name);
                     }
                }
-               Err(e) => println!("{}",e),
+               Err(e) => {
+                    state.log.clear();
+                    println!("{}",e);
+               }
           }
 
           if let Some(w) = state.winner {
                 ui::render(&state);
                println!("{} wins!", state.players[w].name);
+               break;
           }
      }
 }

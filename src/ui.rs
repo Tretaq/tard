@@ -1,5 +1,6 @@
+use std::fmt::format;
 use std::io::{self, Read, Write};
-use crate::model::{Effect, GameState};
+use crate::model::{Effect, GameState, Player};
 use crate::rules::Action;
 
 fn describe_effect(effect: &Effect) -> String {
@@ -14,13 +15,25 @@ fn describe_effect(effect: &Effect) -> String {
 pub fn render(state: &GameState){
     let me = &state.players[state.current];
     let opp = &state.players[1 - state.current];
-    println!("\n === Turn {} === {}: {} HP (shield {}) | {}: {} HP (shield {})", state.turn, me.name , me.hp , me.shield, opp.name,opp.hp, opp.shield);
+    for line in &state.log {
+        println!("{}",line)
+    }
+    println!("\n=== Turn {} === {} | {}", state.turn, status(me), status(opp));
     println!("Mana: {}/{}", me.mana,me.max_mana);
     for(i,card) in me.hand.iter().enumerate() {
         println!(" {}) {} ({}) - {}", i+1, card.name, card.cost, describe_effect(&card.effects));
     }
 }
-
+fn status(p: &Player) -> String {
+    let mut s = format!("{}: {} HP",p.name, p.hp.max(0));
+    if p.shield > 0 {
+        s.push_str(&format!(" (shield {})", p.shield));
+    }
+    if p.burn_turns > 0 {
+        s.push_str(&format!(" (burning, {} turns)", p.burn_turns));
+    }
+    s
+}
 pub fn read_input() -> Option<String> {
     print!("> ");
     io::stdout().flush().unwrap();
