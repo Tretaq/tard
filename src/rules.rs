@@ -71,6 +71,34 @@ fn apply_effect(state: &mut GameState, cur: usize, opp: usize, effect: Effect){
         }
         Effect::Heal(amount) => {
             let healed = state.players[cur].heal(amount);
+            let line = format!(
+                " {} restores {} HP. ({}) HP",
+                state.players[cur].name,
+                healed,
+                state.players[cur].hp
+            );
+            state.log.push(line);
+        }
+        Effect::Shield(ammount) => {
+            state.players[cur].shield += ammount;
+            let line = format!(
+                " {} gains {} shield. (shield {})",
+                state.players[cur].name,
+                ammount,
+                state.players[cur].shield
+            );
+            state.log.push(line);
+        }
+        Effect::Burn {damage,turns} => {
+            state.players[opp].burn_damage = damage;
+            state.players[opp].burn_turns = turns;
+            let line = format!(
+                " {} is burning: {} damage for {} turns.",
+                state.players[opp].name,
+                damage,
+                turns
+            );
+            state.log.push(line);
         }
 
     }
