@@ -20,6 +20,7 @@ pub enum DrawResult {
     DeckEmpty,
 }
 pub const MAX_HAND: usize = 5;
+pub const MAX_HP: i32 = 20;
 impl Card {
     pub fn new(name: &str, cost: u32, effects: Effect) -> Card {
         Card{
@@ -40,6 +41,8 @@ pub struct Player {
     pub max_mana: u32,
     pub deck: Vec<Card>,
     pub hand: Vec<Card>,
+    pub burn_damage: i32,
+    pub burn_turns: u32,
 }
 
 impl Player {
@@ -52,6 +55,8 @@ impl Player {
             max_mana: 0,
             deck: Vec::new(),
             hand: Vec::new(),
+            burn_damage: 0,
+            burn_turns: 0,
         }
     }
     pub fn shuffle_deck(&mut self) {// mut self lets you read and modify without taking ownership || also thats how u can tell a func what can it do so like were useing mut so we can change it
@@ -71,6 +76,17 @@ impl Player {
                 }
             }
         }
+    }
+    pub fn take_damage(&mut self, amount: i32) -> i32 {
+        let blocked = amount.min(self.shield);
+        self.shield -= blocked;
+        self.hp -= amount - blocked;
+        blocked
+    }
+    pub fn heal(&mut self, amount: i32) -> i32 {
+        let before = self.hp;
+        self.hp = (self.hp + amount).min(MAX_HP);
+        self.hp - before
     }
 }
 
