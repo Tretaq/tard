@@ -51,7 +51,7 @@ fn apply_effect(state: &mut GameState, cur: usize, opp: usize, effect: Effect){
         Effect::Damage(amount) => {
             let blocked = state.players[opp].take_damage(amount);
             let mut line = format!(" {} takes {} damage", state.players[opp].name,amount - blocked);
-            if(blocked > 0){
+            if blocked > 0{
                 line.push_str(&format!(" ({} blocked by shield)", blocked));
             }
             line.push_str(&format!(". ({} HP)", state.players[opp].hp.max(0)));
